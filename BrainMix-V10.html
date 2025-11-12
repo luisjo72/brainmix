@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>BrainMix: Letras &amp; Números</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: #f2f1e8;
+      color: #333333;
+    }
+    .font-title { font-family: 'Playfair Display', serif; }
+    .timer-bar { transition: width 0.3s linear; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="w-full border-b border-black/5 bg-[#f2f1e8]/90 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div>
+        <h1 class="font-title text-3xl md:text-4xl font-semibold tracking-tight text-slate-900">
+          BrainMix: Letras &amp; Números
+        </h1>
+        <p class="text-sm md:text-base text-slate-700 mt-1">
+          Entrena tu mente como en un concurso clásico, cuando quieras y a tu ritmo.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="btnNewLetters" type="button" class="inline-flex items-center justify-center rounded-full bg-[#e15b64] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#cf4c56] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#d99a6c]">
+          🅰️ Nueva ronda de letras
+        </button>
+        <button id="btnNewNumbers" type="button" class="inline-flex items-center justify-center rounded-full bg-[#4c6fbf] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#3f5ca1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#d99a6c]">
+          🔢 Nueva ronda de números
+        </button>
+        <button id="btnHelp" type="button" class="inline-flex items-center justify-center rounded-full border border-slate-400/60 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#d99a6c]">
+          ❓ Ver ayuda
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+    <div class="max-w-6xl mx-auto px-4 py-6 md:py-8">
+      <div class="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)]">
+        <!-- Panel central -->
+        <section aria-label="Zona de juego" class="space-y-4">
+          <!-- Cronómetro -->
+          <div class="rounded-2xl bg-white shadow-sm border border-black/5 p-4 md:p-5">
+            <div class="flex flex-col gap-3">
+              <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <div class="flex-1">
+                  <p class="text-xs font-semibold uppercase tracking-wide text-slate-600">Cronómetro de ronda</p>
+                  <p class="text-sm text-slate-700 flex items-center gap-2 mt-1">
+                    ⏱️ <span id="timerModeLabel">Tiempo restante</span>:
+                    <span id="timerCount" class="font-semibold text-base md:text-lg">–</span>
+                    <span class="text-xs text-slate-500">(segundos)</span>
+                  </p>
+                  <p class="mt-1 text-xs text-slate-500">
+                    Activa el sonido del navegador para una mejor experiencia.
+                  </p>
+                </div>
+                <div class="w-full md:w-64 mt-2 md:mt-0">
+                  <div class="h-3 w-full rounded-full bg-slate-200 overflow-hidden">
+                    <div id="timerBar" class="timer-bar h-3 w-0 rounded-full bg-green-500"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between mt-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                    Modo de juego
+                  </span>
+                  <div class="inline-flex rounded-full bg-slate-100 border border-slate-300 p-0.5">
+                    <button id="modeTimerBtn" type="button" class="px-3 py-1 text-[11px] font-semibold rounded-full bg-slate-900 text-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-slate-900">
+                      ⏳ Clásico con tiempo
+                    </button>
+                    <button id="modeRetoBtn" type="button" class="px-3 py-1 text-[11px] font-semibold rounded-full text-slate-700 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-slate-900">
+                      🏁 Modo reto (sin límite)
+                    </button>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                    <input id="soundToggle" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" checked />
+                    <span>Sonido activado</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="roundStatus" aria-live="polite" class="text-sm text-slate-700"></div>
+
+          <!-- Panel letras -->
+          <section id="lettersPanel" aria-label="Ronda de letras" class="hidden rounded-2xl bg-[#e15b64]/95 text-white shadow-md border border-[#b33f47]">
+            <div class="p-4 md:p-6 space-y-4">
+              <header class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+                <div>
+                  <h2 class="font-title text-2xl font-semibold">Ronda de letras</h2>
+                  <p class="text-sm text-slate-100/90">
+                    Elige cuántas vocales quieres y, cuando estés listo, pulsa “Empezar ronda” para que arranque el tiempo.
+                  </p>
+                </div>
+                <div class="mt-1 md:mt-0 flex flex-col items-start md:items-end gap-2">
+                  <div>
+                    <label for="vowelRange" class="block text-xs font-medium text-slate-100 mb-1">
+                      Número de vocales (3–6)
+                    </label>
+                    <div class="flex items-center gap-3">
+                      <input id="vowelRange" type="range" min="3" max="6" value="3" class="w-32 md:w-40 accent-[#d99a6c]" />
+                      <span class="inline-flex items-center justify-center rounded-full bg-black/20 px-2.5 py-1 text-xs font-semibold">
+                        <span id="vowelCountLabel">3</span> vocales
+                      </span>
+                    </div>
+                  </div>
+                  <button id="btnStartLetters" type="button" class="inline-flex items-center justify-center rounded-full bg-[#f9f7f3] px-4 py-1.5 text-xs font-semibold text-[#e15b64] shadow-sm hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f2f1e8]">
+                    ▶️ Empezar ronda
+                  </button>
+                </div>
+              </header>
+
+              <div class="rounded-xl bg-white/10 border border-white/20 px-3 py-3 md:px-4 md:py-4">
+                <p class="text-xs uppercase tracking-wide text-slate-100/80 mb-2 flex items-center gap-2">
+                  Letras disponibles
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-black/20">Máx. 10 letras</span>
+                </p>
+                <div id="lettersContainer" class="flex flex-wrap gap-2 md:gap-3 min-h-[3rem] items-center"></div>
+              </div>
+
+              <div class="grid gap-3 md:grid-cols-[minmax(0,2fr)_auto] md:items-end">
+                <div>
+                  <label for="wordInput" class="block text-xs font-medium text-slate-100 mb-1">
+                    Escribe tu palabra (solo letras)
+                  </label>
+                  <input id="wordInput" type="text" autocomplete="off" class="w-full rounded-xl border border-[#f2f1e8]/40 bg-white/90 px-3 py-2 text-base font-semibold text-slate-900 shadow-sm placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#e15b64] focus-visible:ring-[#d99a6c]" placeholder="Ejemplo: ENTRADA" aria-describedby="lettersHint" />
+                  <p id="lettersHint" class="mt-1 text-[11px] text-slate-100/90">
+                    Solo se contarán palabras de 5 letras o más que usen únicamente las letras mostradas. 
+                    La existencia en la RAE no se comprueba automáticamente: puedes verificarla con el botón inferior.
+                  </p>
+                </div>
+                <div class="md:text-right flex flex-col gap-2 mt-1 md:mt-0 items-stretch md:items-end">
+                  <button id="btnConfirmWord" type="button" class="inline-flex items-center justify-center rounded-xl bg-[#f9f7f3] px-4 py-2 text-sm font-semibold text-[#e15b64] shadow-sm hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f2f1e8]">
+                    ✅ Confirmar palabra
+                  </button>
+                  <button id="btnCheckOnline" type="button" class="inline-flex items-center justify-center rounded-xl bg-black/20 px-4 py-2 text-[11px] font-semibold text-slate-50 shadow-sm hover:bg-black/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f2f1e8]">
+                    🔎 Verificar en diccionario en línea
+                  </button>
+                </div>
+              </div>
+
+              <div class="mt-2 rounded-xl bg-black/10 border border-black/15 px-3 py-3 md:px-4 md:py-4">
+                <p class="text-xs uppercase tracking-wide text-slate-100/90 mb-2">Resultado de la ronda</p>
+                <div id="lettersResult" class="space-y-1 text-sm">
+                  <p class="text-slate-100/90">Aún no has confirmado ninguna palabra.</p>
+                </div>
+              </div>
+
+              <div class="mt-2 rounded-xl bg-black/5 border border-black/15 px-3 py-3 md:px-4 md:py-4">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-2">
+                  <p class="text-xs uppercase tracking-wide text-slate-100/90">
+                    Explorar palabras con estas letras
+                  </p>
+                  <button id="btnShowWords" type="button" class="inline-flex items-center justify-center rounded-full bg-[#f9f7f3] px-3 py-1.5 text-[11px] font-semibold text-[#e15b64] shadow-sm hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f2f1e8]">
+                    💡 Ver sugerencias
+                  </button>
+                </div>
+                <div id="lettersSuggestions" class="text-[11px] md:text-xs text-slate-100/90 max-h-52 overflow-y-auto pr-1">
+                  <p>
+                    Por limitaciones técnicas, esta versión no puede buscar automáticamente todas las palabras de la RAE.
+                    Usa esta sección como recordatorio de estrategias (prefijos, sufijos, combinaciones) y apóyate en la RAE
+                    para comprobar tus propias ideas.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Panel números -->
+          <section id="numbersPanel" aria-label="Ronda de números" class="hidden rounded-2xl bg-[#4c6fbf]/95 text-white shadow-md border border-[#374f92]">
+            <div class="p-4 md:p-6 space-y-4">
+              <header class="flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
+                <div>
+                  <h2 class="font-title text-2xl font-semibold">Ronda de números</h2>
+                  <p class="text-sm text-slate-100/90">
+                    Usa los números disponibles para construir una operación que se acerque al objetivo.
+                  </p>
+                </div>
+                <div class="mt-2 md:mt-0 flex items-center gap-2">
+                  <span class="text-xs font-medium uppercase tracking-wide text-slate-100/80">Objetivo</span>
+                  <div class="inline-flex items-center gap-2 rounded-full bg-black/20 px-3 py-1">
+                    <span class="text-base">🎯</span>
+                    <span id="targetNumber" class="font-semibold text-lg tabular-nums">–</span>
+                  </div>
+                </div>
+              </header>
+
+              <div class="rounded-xl bg-white/10 border border-white/20 px-3 py-3 md:px-4 md:py-4">
+                <p class="text-xs uppercase tracking-wide text-slate-100/80 mb-2">
+                  Números disponibles (solo puedes usar estos valores en tu operación)
+                </p>
+                <div id="numbersContainer" class="flex flex-wrap gap-2 md:gap-3 min-h-[3rem] items-center"></div>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <label for="numberInput" class="block text-xs font-medium text-slate-100 mb-1">
+                    Escribe o construye tu operación matemática
+                  </label>
+                  <input id="numberInput" type="text" autocomplete="off" class="w-full rounded-xl border border-[#f2f1e8]/40 bg-white/90 px-3 py-2 text-base font-semibold text-slate-900 shadow-sm placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#4c6fbf] focus-visible:ring-[#d99a6c]" placeholder="Ejemplo: (100 + 25) × 3 - 7" aria-describedby="numbersHint" />
+                  <p id="numbersHint" class="mt-1 text-[11px] text-slate-100/90">
+                    Usa solo los números mostrados y las operaciones +, -, × (o x), ÷ (o /) y paréntesis. Puedes escribir con el teclado o usar los botones.
+                  </p>
+                  <p class="mt-1 text-[11px] text-amber-100/95">
+                    Para ver un ejemplo de solución exacta con estos números, introduce al menos una operación válida y pulsa “Confirmar operación”.
+                  </p>
+                </div>
+
+                <div class="rounded-xl bg-black/15 border border-black/20 px-3 py-2.5 space-y-2">
+                  <p class="text-[11px] uppercase tracking-wide text-slate-100/80 mb-1">
+                    Panel rápido de operaciones
+                  </p>
+                  <div class="flex flex-wrap gap-1.5 mb-1">
+                    <button type="button" data-op="+" class="op-btn inline-flex items-center justify-center rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#4c6fbf] shadow-sm hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#d99a6c]">
+                      +
+                    </button>
+                    <button type="button" data-op="-" class="op-btn inline-flex items-center justify-center rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#4c6fbf] shadow-sm hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#d99a6c]">
+                      −
+                    </button>
+                    <button type="button" data-op="*" class="op-btn inline-flex items-center justify-center rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#4c6fbf] shadow-sm hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#d99a6c]">
+                      ×
+                    </button>
+                    <button type="button" data-op="/" class="op-btn inline-flex items-center justify-center rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#4c6fbf] shadow-sm hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#d99a6c]">
+                      ÷
+                    </button>
+                    <button type="button" data-op="(" class="op-btn inline-flex items-center justify-center rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#4c6fbf] shadow-sm hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#d99a6c]">
+                      (
+                    </button>
+                    <button type="button" data-op=")" class="op-btn inline-flex items-center justify-center rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#4c6fbf] shadow-sm hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#d99a6c]">
+                      )
+                    </button>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" id="btnBackspace" class="inline-flex items-center justify-center rounded-full bg-black/20 px-3 py-1 text-[11px] font-semibold text-white shadow-sm hover:bg-black/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-slate-100">
+                      ← Borrar
+                    </button>
+                    <button type="button" id="btnClearExpr" class="inline-flex items-center justify-center rounded-full bg-black/20 px-3 py-1 text-[11px] font-semibold text-white shadow-sm hover:bg-black/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-slate-100">
+                      Limpiar todo
+                    </button>
+                  </div>
+                </div>
+
+                <div class="md:text-right">
+                  <button id="btnConfirmNumber" type="button" class="inline-flex items-center justify-center rounded-xl bg-[#f9f7f3] px-4 py-2 text-sm font-semibold text-[#4c6fbf] shadow-sm hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f2f1e8]">
+                    ✅ Confirmar operación
+                  </button>
+                </div>
+              </div>
+
+              <div class="mt-2 rounded-xl bg-black/10 border border-black/15 px-3 py-3 md:px-4 md:py-4">
+                <p class="text-xs uppercase tracking-wide text-slate-100/90 mb-2">
+                  Resultado de la ronda
+                </p>
+                <div id="numbersResult" class="space-y-1 text-sm">
+                  <p class="text-slate-100/90">Aún no has confirmado ninguna operación.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Panel bienvenida -->
+          <section id="welcomePanel" class="rounded-2xl bg-white shadow-sm border border-black/5 p-5 md:p-7">
+            <h2 class="font-title text-2xl font-semibold text-slate-900 mb-2">
+              Elige cómo quieres entrenar hoy
+            </h2>
+            <p class="text-sm text-slate-700 mb-4">
+              Puedes empezar con una ronda de letras para formar palabras largas o con una ronda de números para
+              afinar tu cálculo mental. Alterna entre modos para un entrenamiento completo.
+            </p>
+            <ul class="list-disc pl-5 text-sm text-slate-700 space-y-1">
+              <li>En letras, forma la palabra más larga que puedas con las 10 letras mostradas.</li>
+              <li>En números, construye una operación usando solo los números disponibles.</li>
+              <li>Gana puntos ronda a ronda y trata de superar tu récord personal.</li>
+              <li>Prueba el modo reto para resolver sin límite de tiempo y ver cuánto tardas.</li>
+            </ul>
+          </section>
+        </section>
+
+        <!-- Panel lateral -->
+        <aside aria-label="Panel de puntuación" class="rounded-2xl bg-white shadow-sm border border-black/5 p-4 md:p-5 space-y-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-600">
+              Puntuación general
+            </p>
+            <p id="totalScore" class="mt-1 text-3xl font-title font-semibold text-slate-900 tabular-nums">
+              0
+            </p>
+            <p class="mt-1 text-xs text-slate-500">
+              Intenta batir tu récord personal acumulando puntos en letras y números.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-sm">
+            <div class="rounded-xl bg-[#f9f4ef] border border-[#d99a6c]/40 px-3 py-2.5">
+              <p class="text-[11px] uppercase tracking-wide text-slate-600">Rondas letras (sesión)</p>
+              <p id="lettersRoundsCount" class="mt-1 text-lg font-semibold tabular-nums">0</p>
+            </div>
+            <div class="rounded-xl bg-[#eef2fb] border border-[#4c6fbf]/30 px-3 py-2.5">
+              <p class="text-[11px] uppercase tracking-wide text-slate-600">Rondas números (sesión)</p>
+              <p id="numbersRoundsCount" class="mt-1 text-lg font-semibold tabular-nums">0</p>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-3">
+            <p class="text-[11px] uppercase tracking-wide text-slate-600">Récord personal</p>
+            <p id="bestScore" class="mt-1 text-lg font-semibold text-slate-900 tabular-nums">
+              0
+            </p>
+            <p class="mt-1 text-[11px] text-slate-500">
+              Rondas jugadas (históricas): <span id="totalRoundsHistoric" class="font-semibold tabular-nums">0</span>
+            </p>
+          </div>
+
+          <div class="pt-1">
+            <button id="btnResetScore" type="button" class="inline-flex w-full items-center justify-center rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 shadow-sm hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-red-400">
+              🔄 Reiniciar puntuación
+            </button>
+            <p class="mt-1.5 text-[11px] text-slate-500">
+              Solo se reinicia la puntuación actual. El récord personal y las rondas históricas se borran
+              únicamente si lo confirmas.
+            </p>
+          </div>
+
+          <div class="pt-1 border-t border-dashed border-slate-200 mt-2">
+            <p class="text-xs font-semibold text-slate-700 mb-1">
+              Consejos rápidos
+            </p>
+            <ul class="text-[11px] text-slate-600 space-y-1">
+              <li>En letras, empieza por buscar prefijos o sufijos comunes.</li>
+              <li>En números, utiliza primero los números grandes y agrupa con paréntesis.</li>
+              <li>Alterna letras y números para un entrenamiento equilibrado.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal ayuda -->
+  <div id="helpModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 px-4" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="max-w-xl w-full rounded-2xl bg-white shadow-lg border border-black/5 p-5 md:p-6 relative">
+      <h2 id="helpTitle" class="font-title text-2xl font-semibold text-slate-900 mb-2">
+        Ayuda / Cómo usar BrainMix
+      </h2>
+      <p class="text-sm text-slate-700 mb-3">
+        BrainMix: Letras &amp; Números es un juego de entrenamiento mental en modo individual. Alterna rondas de
+        letras y números para trabajar vocabulario, agilidad mental y cálculo.
+      </p>
+      <div class="space-y-3 text-sm text-slate-700 max-h-[55vh] overflow-y-auto pr-1">
+        <section>
+          <h3 class="font-semibold text-slate-900 text-sm">🎯 Objetivo del juego</h3>
+          <p class="mt-1 text-sm">
+            Sumando puntos en cada ronda, intenta superar tu propia mejor puntuación. Tu récord personal se
+            guarda en el navegador para que puedas retarte cada vez que vuelvas.
+          </p>
+        </section>
+        <section>
+          <h3 class="font-semibold text-slate-900 text-sm">🔤 Ronda de letras</h3>
+          <ul class="mt-1 list-disc pl-5 space-y-1">
+            <li>Elige cuántas vocales quieres (entre 3 y 6) con el control deslizante.</li>
+            <li>Las letras se regeneran mientras ajustas el deslizador, antes de empezar la ronda.</li>
+            <li>Pulsa “Empezar ronda” para fijar las letras y arrancar el cronómetro.</li>
+            <li>Puedes jugar en modo clásico (30 s) o en modo reto sin límite.</li>
+            <li>Solo se puntúan las palabras de 5 letras o más que se puedan formar con las letras disponibles.</li>
+            <li>El juego no consulta automáticamente la RAE: usa el botón “Verificar en diccionario en línea” para abrir la búsqueda de tu palabra y comprobar si existe.</li>
+          </ul>
+        </section>
+        <section>
+          <h3 class="font-semibold text-slate-900 text-sm">🔢 Ronda de números</h3>
+          <ul class="mt-1 list-disc pl-5 space-y-1">
+            <li>Se generan 6 números: mezcla de pequeños (1–10) y grandes (25, 50, 75, 100).</li>
+            <li>También se genera un objetivo entre 100 y 999 (🎯).</li>
+            <li>Puedes jugar en modo clásico (40 s) o en modo reto sin límite.</li>
+            <li>Haz clic en un número para insertarlo en la operación. Cada vez que lo uses se irá deshabilitando hasta agotar sus copias.</li>
+            <li>Solo puedes usar cada número tantas veces como aparezca en la lista.</li>
+            <li>Tras confirmar tu operación se calcula la diferencia con el objetivo y se asignan puntos.</li>
+            <li>Si introduces al menos una operación válida, el juego intenta mostrarte una forma exacta de llegar al objetivo con esos mismos números.</li>
+          </ul>
+        </section>
+        <section>
+          <h3 class="font-semibold text-slate-900 text-sm">⏱️ Cronómetro y modos</h3>
+          <ul class="mt-1 list-disc pl-5 space-y-1">
+            <li>Modo clásico: el cronómetro cuenta hacia atrás y la barra cambia verde / amarillo / rojo.</li>
+            <li>Modo reto: el cronómetro cuenta hacia arriba, sin límite de tiempo.</li>
+          </ul>
+        </section>
+        <section>
+          <h3 class="font-semibold text-slate-900 text-sm">🏅 Puntuación y récord personal</h3>
+          <ul class="mt-1 list-disc pl-5 space-y-1">
+            <li>La puntuación total suma los puntos de letras y números.</li>
+            <li>Tu récord personal y las rondas históricas se guardan en el navegador.</li>
+          </ul>
+        </section>
+        <section>
+          <h3 class="font-semibold text-slate-900 text-sm">🔄 Reiniciar puntuación</h3>
+          <ul class="mt-1 list-disc pl-5 space-y-1">
+            <li>“Reiniciar puntuación” pone a cero la puntuación actual.</li>
+            <li>Si quieres borrar también el récord, el sistema te pide confirmación.</li>
+          </ul>
+        </section>
+      </div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="btnCloseHelp" type="button" class="inline-flex items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-slate-900">
+          Cerrar ayuda
+        </button>
+      </div>
+      <button id="btnHelpX" type="button" class="absolute right-3 top-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-900/80 text-xs font-semibold text-white shadow-sm hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-slate-900" aria-label="Cerrar ayuda">
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 hidden">
+    <div class="pointer-events-auto max-w-sm w-full rounded-full bg-slate-900 text-white text-xs px-4 py-2 shadow-lg flex items-center justify-between gap-3">
+      <span id="toastMessage" class="truncate"></span>
+      <button id="toastClose" type="button" class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[10px] hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-slate-100" aria-label="Cerrar mensaje">
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const vowels = ["A","E","I","O","U"];
+    const consonants = ["B","C","D","F","G","H","J","K","L","M","N","Ñ","P","Q","R","S","T","V","W","X","Y","Z"];
+    const largeNumbersPool = [25,50,75,100];
+
+    let currentRoundType = null;
+    let timerIntervalId = null;
+    let timerDuration = 0;
+    let timerRemaining = 0;
+    let roundActive = false;
+
+    let gameMode = "timer";
+    let soundEnabled = true;
+
+    let currentLetters = [];
+    let letterTileEls = [];
+    let currentNumbers = [];
+    let currentNumberCounts = {};
+    let currentTargetNumber = null;
+
+    let totalScore = 0;
+    let lettersRoundsSession = 0;
+    let numbersRoundsSession = 0;
+    let bestScore = 0;
+    let totalRoundsHistoric = 0;
+
+    // Últimos puntos conseguidos en la ronda de letras (para modo honesto)
+    let lastLettersPoints = 0;
+
+    const btnNewLetters = document.getElementById("btnNewLetters");
+    const btnNewNumbers = document.getElementById("btnNewNumbers");
+    const btnHelp = document.getElementById("btnHelp");
+    const btnResetScore = document.getElementById("btnResetScore");
+
+    const timerCountEl = document.getElementById("timerCount");
+    const timerBarEl = document.getElementById("timerBar");
+    const timerModeLabelEl = document.getElementById("timerModeLabel");
+    const modeTimerBtn = document.getElementById("modeTimerBtn");
+    const modeRetoBtn = document.getElementById("modeRetoBtn");
+    const soundToggle = document.getElementById("soundToggle");
+
+    const roundStatusEl = document.getElementById("roundStatus");
+
+    const lettersPanel = document.getElementById("lettersPanel");
+    const numbersPanel = document.getElementById("numbersPanel");
+    const welcomePanel = document.getElementById("welcomePanel");
+
+    const vowelRange = document.getElementById("vowelRange");
+    const vowelCountLabel = document.getElementById("vowelCountLabel");
+    const btnStartLetters = document.getElementById("btnStartLetters");
+    const lettersContainer = document.getElementById("lettersContainer");
+    const wordInput = document.getElementById("wordInput");
+    const btnConfirmWord = document.getElementById("btnConfirmWord");
+    const btnCheckOnline = document.getElementById("btnCheckOnline");
+    const lettersResultEl = document.getElementById("lettersResult");
+    const btnShowWords = document.getElementById("btnShowWords");
+    const lettersSuggestionsEl = document.getElementById("lettersSuggestions");
+
+    const numbersContainer = document.getElementById("numbersContainer");
+    const targetNumberEl = document.getElementById("targetNumber");
+    const numberInput = document.getElementById("numberInput");
+    const btnConfirmNumber = document.getElementById("btnConfirmNumber");
+    const numbersResultEl = document.getElementById("numbersResult");
+
+    const totalScoreEl = document.getElementById("totalScore");
+    const lettersRoundsCountEl = document.getElementById("lettersRoundsCount");
+    const numbersRoundsCountEl = document.getElementById("numbersRoundsCount");
+    const bestScoreEl = document.getElementById("bestScore");
+    const totalRoundsHistoricEl = document.getElementById("totalRoundsHistoric");
+
+    const helpModal = document.getElementById("helpModal");
+    const btnCloseHelp = document.getElementById("btnCloseHelp");
+    const btnHelpX = document.getElementById("btnHelpX");
+
+    const toastEl = document.getElementById("toast");
+    const toastMessageEl = document.getElementById("toastMessage");
+    const toastCloseEl = document.getElementById("toastClose");
+
+    const btnBackspace = document.getElementById("btnBackspace");
+    const btnClearExpr = document.getElementById("btnClearExpr");
+
+    function shuffleArray(arr){
+      const a = arr.slice();
+      for(let i=a.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [a[i],a[j]]=[a[j],a[i]];
+      }
+      return a;
+    }
+
+    function showPanel(type){
+      if(type==="letters"){
+        lettersPanel.classList.remove("hidden");
+        numbersPanel.classList.add("hidden");
+        welcomePanel.classList.add("hidden");
+      }else if(type==="numbers"){
+        numbersPanel.classList.remove("hidden");
+        lettersPanel.classList.add("hidden");
+        welcomePanel.classList.add("hidden");
+      }else{
+        lettersPanel.classList.add("hidden");
+        numbersPanel.classList.add("hidden");
+        welcomePanel.classList.remove("hidden");
+      }
+    }
+
+    function updateScoreboard(){
+      totalScoreEl.textContent=totalScore;
+      lettersRoundsCountEl.textContent=lettersRoundsSession;
+      numbersRoundsCountEl.textContent=numbersRoundsSession;
+      bestScoreEl.textContent=bestScore;
+      totalRoundsHistoricEl.textContent=totalRoundsHistoric;
+    }
+
+    function saveStats(){
+      const stats={bestScore,totalRounds:totalRoundsHistoric};
+      try{ localStorage.setItem("brainmixStats",JSON.stringify(stats)); }catch(e){}
+    }
+
+    function loadStats(){
+      try{
+        const raw=localStorage.getItem("brainmixStats");
+        if(!raw) return;
+        const stats=JSON.parse(raw);
+        if(typeof stats.bestScore==="number") bestScore=stats.bestScore;
+        if(typeof stats.totalRounds==="number") totalRoundsHistoric=stats.totalRounds;
+      }catch(e){}
+    }
+
+    function showToast(msg){
+      toastMessageEl.textContent=msg;
+      toastEl.classList.remove("hidden");
+      let tid=toastEl.dataset.timeoutId;
+      if(tid) clearTimeout(Number(tid));
+      const id=setTimeout(()=>{toastEl.classList.add("hidden");toastEl.dataset.timeoutId="";},3200);
+      toastEl.dataset.timeoutId=String(id);
+    }
+    toastCloseEl.addEventListener("click",()=>toastEl.classList.add("hidden"));
+
+    function playBeep(freq=880,dur=0.15){
+      if(!soundEnabled) return;
+      try{
+        const AudioCtx=window.AudioContext||window.webkitAudioContext;
+        if(!AudioCtx) return;
+        const ctx=new AudioCtx();
+        const osc=ctx.createOscillator();
+        const gain=ctx.createGain();
+        osc.type="sine";
+        osc.frequency.value=freq;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        gain.gain.setValueAtTime(0.12,ctx.currentTime);
+        osc.start();
+        osc.stop(ctx.currentTime+dur);
+      }catch(e){}
+    }
+    function playStartSound(){ playBeep(660,0.12); }
+    function playEndSound(){ playBeep(440,0.2); }
+
+    function stopTimer(){
+      if(timerIntervalId){ clearInterval(timerIntervalId); timerIntervalId=null; }
+    }
+
+    function resetTimerUI(){
+      timerCountEl.textContent="–";
+      timerBarEl.style.width="0%";
+      timerBarEl.className="timer-bar h-3 w-0 rounded-full bg-green-500";
+    }
+
+    function updateTimerUI(){
+      timerCountEl.textContent=timerRemaining;
+      const fraction=timerDuration>0?timerRemaining/timerDuration:0;
+      timerBarEl.style.width=Math.max(0,Math.min(1,fraction))*100+"%";
+      timerBarEl.classList.remove("bg-green-500","bg-yellow-400","bg-red-500");
+      if(gameMode==="timer"){
+        if(timerRemaining<=5) timerBarEl.classList.add("bg-red-500");
+        else if(timerRemaining<=timerDuration/2) timerBarEl.classList.add("bg-yellow-400");
+        else timerBarEl.classList.add("bg-green-500");
+      }else{
+        timerBarEl.style.width="0%";
+      }
+    }
+
+    function handleTimeUp(){
+      if(!roundActive || gameMode!=="timer") return;
+      roundActive=false;
+      playEndSound();
+      if(currentRoundType==="letters"){
+        wordInput.disabled=true;
+        btnConfirmWord.disabled=true;
+        roundStatusEl.textContent="⏱️ Tiempo agotado en la ronda de letras. No se han sumado puntos en esta ronda.";
+      }else if(currentRoundType==="numbers"){
+        numberInput.disabled=true;
+        btnConfirmNumber.disabled=true;
+        roundStatusEl.textContent="⏱️ Tiempo agotado en la ronda de números. No se han sumado puntos en esta ronda.";
+      }
+    }
+
+    function startRoundTiming(secondsClassic){
+      stopTimer();
+      roundActive=true;
+      if(gameMode==="timer"){
+        timerDuration=secondsClassic;
+        timerRemaining=secondsClassic;
+      }else{
+        timerDuration=0;
+        timerRemaining=0;
+      }
+      updateTimerUI();
+      playStartSound();
+      timerIntervalId=setInterval(()=>{
+        if(!roundActive){ stopTimer(); return; }
+        if(gameMode==="timer"){
+          timerRemaining-=1;
+          if(timerRemaining<=0){
+            timerRemaining=0;
+            updateTimerUI();
+            stopTimer();
+            handleTimeUp();
+          }else updateTimerUI();
+        }else{
+          timerRemaining+=1;
+          updateTimerUI();
+        }
+      },1000);
+    }
+
+    function getTimeUsedSeconds(){
+      if(gameMode==="timer"){
+        const used=timerDuration-timerRemaining;
+        return used>0?used:timerDuration;
+      }else return timerRemaining;
+    }
+
+    function updateModeUI(){
+      if(gameMode==="timer"){
+        timerModeLabelEl.textContent="Tiempo restante";
+        modeTimerBtn.classList.add("bg-slate-900","text-white","shadow-sm");
+        modeRetoBtn.classList.remove("bg-slate-900","text-white","shadow-sm");
+      }else{
+        timerModeLabelEl.textContent="Tiempo empleado";
+        modeRetoBtn.classList.add("bg-slate-900","text-white","shadow-sm");
+        modeTimerBtn.classList.remove("bg-slate-900","text-white","shadow-sm");
+      }
+      resetTimerUI();
+    }
+
+    function isWordValidWithLetters(word,letters){
+      const available={};
+      letters.forEach(l=>available[l]=(available[l]||0)+1);
+      for(const ch of word){
+        if(!available[ch]||available[ch]<=0) return false;
+        available[ch]-=1;
+      }
+      return true;
+    }
+
+    function generateLetters(){
+      const numVowels=Number(vowelRange.value);
+      const letters=[];
+      for(let i=0;i<numVowels;i++) letters.push(vowels[Math.floor(Math.random()*vowels.length)]);
+      for(let i=0;i<10-numVowels;i++) letters.push(consonants[Math.floor(Math.random()*consonants.length)]);
+      currentLetters=shuffleArray(letters);
+      lettersContainer.innerHTML="";
+      letterTileEls=[];
+      currentLetters.forEach(letter=>{
+        const span=document.createElement("span");
+        span.textContent=letter;
+        span.className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/95 text-[#e15b64] text-xl font-bold shadow-sm border border-[#f2f1e8]/60 transition-transform";
+        lettersContainer.appendChild(span);
+        letterTileEls.push(span);
+      });
+      lettersSuggestionsEl.innerHTML='<p>Usa estas letras para crear la palabra más larga posible. Piensa en prefijos, sufijos y combinaciones típicas del español. Si quieres comprobar si una palabra existe, verifica en la RAE con el botón correspondiente.</p>';
+      updateLettersUsageFromCurrentInput();
+    }
+
+    function startLettersRound(){
+      currentRoundType="letters";
+      showPanel("letters");
+      roundStatusEl.textContent="Configura el número de vocales que quieras y pulsa “Empezar ronda” para fijar las letras y arrancar el tiempo.";
+      stopTimer(); resetTimerUI(); roundActive=false;
+      generateLetters();
+      wordInput.value=""; wordInput.disabled=true; btnConfirmWord.disabled=true;
+      btnStartLetters.disabled=false; vowelRange.disabled=false;
+      lettersResultEl.innerHTML='<p class="text-slate-100/90 text-sm">Aún no has confirmado ninguna palabra.</p>';
+      lastLettersPoints = 0;
+    }
+
+    function updateLettersUsageFromCurrentInput(){
+      if(!letterTileEls.length) return;
+      const raw=wordInput.value.toUpperCase().replace(/[^A-ZÑ]/g,"");
+      const counts={};
+      for(const ch of raw) counts[ch]=(counts[ch]||0)+1;
+      const remaining={...counts};
+      letterTileEls.forEach(tile=>{
+        const letter=tile.textContent;
+        tile.classList.remove("opacity-60","bg-black/20","text-white","scale-95");
+        if(remaining[letter]&&remaining[letter]>0){
+          remaining[letter]-=1;
+          tile.classList.add("opacity-60","bg-black/20","text-white","scale-95");
+        }
+      });
+    }
+
+    // Botón modo honesto: corrige la puntuación si la palabra no existe en la RAE
+    function handleHonestWordClick(){
+      if(lastLettersPoints <= 0){
+        showToast("Esta ronda no tiene puntos que corregir.");
+        return;
+      }
+      totalScore -= lastLettersPoints;
+      if(totalScore < 0) totalScore = 0;
+      lastLettersPoints = 0;
+      updateScoreboard();
+      const btn = document.getElementById("btnHonestWord");
+      if(btn){
+        btn.disabled = true;
+        btn.textContent = "Puntos corregidos (modo honesto)";
+        btn.classList.add("opacity-60","cursor-not-allowed");
+      }
+      const infoLine = document.createElement("p");
+      infoLine.className = "text-xs text-amber-100/95 mt-1";
+      infoLine.textContent = "Has indicado que la palabra no existe en la RAE. Esta ronda se ha ajustado a 0 puntos.";
+      lettersResultEl.appendChild(infoLine);
+      showToast("Puntuación de la última ronda de letras corregida en modo honesto.");
+    }
+
+    function finishLettersRoundFromUser(){
+      if(!roundActive||currentRoundType!=="letters") return;
+      const rawWord=wordInput.value.trim().toUpperCase().replace(/[^A-ZÑ]/g,"");
+      stopTimer();
+      const secondsUsed=getTimeUsedSeconds();
+      roundActive=false;
+      wordInput.disabled=true; btnConfirmWord.disabled=true;
+
+      if(!rawWord){
+        lastLettersPoints = 0;
+        lettersResultEl.innerHTML='<p class="text-sm text-slate-100/90">No introdujiste ninguna palabra. Puntos obtenidos: <span class="font-semibold">0</span>.</p><p class="text-sm text-slate-100/90">Tiempo empleado: <span class="font-semibold">'+secondsUsed+'</span> s</p>';
+        roundStatusEl.textContent="Ronda de letras finalizada sin respuesta válida. Puedes iniciar otra cuando quieras.";
+        return;
+      }
+
+      const isValid=isWordValidWithLetters(rawWord,currentLetters);
+      const length=rawWord.length;
+      let points=0,message="";
+
+      if(!isValid || length<5){
+        if(!isValid){
+          message="La palabra no puede formarse con las letras disponibles o repite alguna letra demasiadas veces.";
+        }else{
+          message="Las palabras de menos de 5 letras no suman puntos.";
+        }
+      }else{
+        points=length;
+        if(length<=6) message="¡Buen intento! Sigue buscando combinaciones para ganar más puntos.";
+        else if(length<=8) message="¡Muy bien! Esa palabra demuestra buena agilidad mental.";
+        else message="¡Impresionante! Has aprovechado casi todas las letras disponibles.";
+      }
+
+      // Guardamos los puntos de esta ronda de letras para el modo honesto
+      lastLettersPoints = points;
+
+      lettersRoundsSession++;
+      totalRoundsHistoric++;
+      if(points>0){
+        totalScore+=points;
+        if(totalScore>bestScore) bestScore=totalScore;
+      }
+      saveStats();
+
+      const normalizedForUrl = rawWord.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+      const raeUrl = "https://dle.rae.es/"+encodeURIComponent(normalizedForUrl);
+
+      const raeHtml =
+        '<p class="text-xs text-slate-100/90 mt-1">Si quieres jugar con validación estricta de la RAE, comprueba tu palabra aquí: '+
+        '<a href="'+raeUrl+'" target="_blank" rel="noopener" class="underline font-semibold">buscar en el diccionario de la RAE</a>. '+
+        'En este juego, mientras la palabra use solo las letras dadas y tenga 5 letras o más, se considera válida.</p>';
+
+      let honestHtml = "";
+      if(points > 0){
+        honestHtml =
+          '<p class="text-xs text-slate-100/90 mt-2">Si al comprobar en la RAE ves que esta palabra no existe, puedes corregir tu puntuación:</p>'+
+          '<button id="btnHonestWord" type="button" class="mt-2 inline-flex items-center justify-center rounded-full bg-black/20 px-3 py-1.5 text-[11px] font-semibold text-amber-100 shadow-sm hover:bg-black/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#f2f1e8]">'+
+          '❌ La palabra no existe (modo honesto)</button>';
+      }else{
+        lastLettersPoints = 0;
+      }
+
+      lettersResultEl.innerHTML=
+        '<p class="text-sm text-slate-100/95">Palabra introducida: <span class="font-semibold">'+rawWord+'</span></p>'+
+        '<p class="text-sm text-slate-100/95">Longitud: <span class="font-semibold">'+length+'</span> letras</p>'+
+        '<p class="text-sm text-slate-100/95">Puntos obtenidos en esta ronda: <span class="font-semibold">'+points+'</span></p>'+
+        '<p class="text-sm text-slate-100/95">Tiempo empleado: <span class="font-semibold">'+secondsUsed+'</span> s</p>'+
+        raeHtml+
+        honestHtml+
+        '<p class="text-sm mt-1 text-amber-100/95">'+message+'</p>';
+
+      if(points > 0){
+        const honestBtn = document.getElementById("btnHonestWord");
+        if(honestBtn){
+          honestBtn.addEventListener("click", handleHonestWordClick);
+        }
+      }
+
+      roundStatusEl.textContent="Ronda de letras finalizada. Revisa tu puntuación y sigue probando combinaciones con nuevas rondas.";
+      updateScoreboard();
+    }
+
+    function computeLettersSuggestions(){
+      if(!currentLetters.length){
+        lettersSuggestionsEl.innerHTML="<p>No hay letras activas. Inicia una ronda de letras para ver sugerencias.</p>";
+        return;
+      }
+      lettersSuggestionsEl.innerHTML =
+        '<p class="mb-1 text-[11px] md:text-xs text-amber-100/90">Algunas ideas para aprovechar estas letras:</p>'+
+        '<ul class="list-disc pl-4 space-y-1 text-[11px] md:text-xs">'+
+        '<li>Empieza buscando sílabas frecuentes en español (RA, RE, CO, LA, etc.).</li>'+
+        '<li>Prueba a formar primero palabras cortas (3–4 letras) y luego extiéndelas añadiendo prefijos o sufijos.</li>'+
+        '<li>Si crees haber encontrado una palabra larga, comprueba su existencia en la RAE con el botón de verificación.</li>'+
+        '<li>Juega honestamente: si al buscar en la RAE ves que no existe, descártala y usa el modo honesto para corregir la puntuación.</li>'+
+        '</ul>';
+    }
+
+    function tokenizeExpression(expr){
+      const normalized=(expr||"").replace(/×/g,"*").replace(/x/gi,"*").replace(/÷/g,"/").replace(/\s+/g,"");
+      if(!normalized) return [];
+      const tokens=[];
+      let i=0;
+      while(i<normalized.length){
+        const ch=normalized[i];
+        if(/\d/.test(ch)){
+          let numStr=ch; i++;
+          while(i<normalized.length&&/\d/.test(normalized[i])){ numStr+=normalized[i]; i++; }
+          tokens.push(numStr);
+        }else if(/[+\-*/()]/.test(ch)){
+          tokens.push(ch); i++;
+        }else return null;
+      }
+      return tokens;
+    }
+
+    function validateNumbersUsage(tokens,available){
+      const counts={};
+      available.forEach(n=>counts[n]=(counts[n]||0)+1);
+      for(const tok of tokens){
+        if(/^\d+$/.test(tok)){
+          const v=Number(tok);
+          if(!counts[v]) return false;
+          counts[v]-=1;
+        }
+      }
+      return true;
+    }
+
+    function toRPN(tokens){
+      const out=[],stack=[];
+      const prec={"+":1,"-":1,"*":2,"/":2};
+      const isOp=t=>t in prec;
+      for(const token of tokens){
+        if(/^\d+$/.test(token)) out.push(token);
+        else if(isOp(token)){
+          while(stack.length&&isOp(stack[stack.length-1])&&prec[stack[stack.length-1]]>=prec[token]) out.push(stack.pop());
+          stack.push(token);
+        }else if(token==="(") stack.push(token);
+        else if(token===")"){
+          let found=false;
+          while(stack.length){
+            const op=stack.pop();
+            if(op==="("){ found=true; break; }
+            out.push(op);
+          }
+          if(!found) throw new Error("Paréntesis no balanceados");
+        }else throw new Error("Token inválido");
+      }
+      while(stack.length){
+        const op=stack.pop();
+        if(op==="("||op===")") throw new Error("Paréntesis no balanceados");
+        out.push(op);
+      }
+      return out;
+    }
+
+    function evalRPN(tokens){
+      const s=[];
+      for(const token of tokens){
+        if(/^\d+$/.test(token)) s.push(Number(token));
+        else if(["+","-","*","/"].includes(token)){
+          if(s.length<2) throw new Error("Expresión incompleta");
+          const b=s.pop(),a=s.pop();
+          let r;
+          if(token==="+") r=a+b;
+          else if(token==="-") r=a-b;
+          else if(token==="*") r=a*b;
+          else{
+            if(b===0) throw new Error("División por cero");
+            r=a/b;
+          }
+          s.push(r);
+        }else throw new Error("Token inválido");
+      }
+      if(s.length!==1) throw new Error("Expresión inválida");
+      return s[0];
+    }
+
+    function evaluateExpression(expr,available){
+      const tokens=tokenizeExpression(expr);
+      if(!tokens||!tokens.length) throw new Error("Expresión vacía o con caracteres no permitidos");
+      if(!validateNumbersUsage(tokens,available)) throw new Error("Has usado números que no están disponibles o los has repetido demasiadas veces");
+      const rpn=toRPN(tokens);
+      return evalRPN(rpn);
+    }
+
+    function updateNumbersUsageFromExpression(){
+      if(!currentNumbers.length) return;
+      const tokens=tokenizeExpression(numberInput.value||"");
+      const used={};
+      if(tokens){
+        tokens.forEach(t=>{
+          if(/^\d+$/.test(t)){
+            const v=Number(t);
+            used[v]=(used[v]||0)+1;
+          }
+        });
+      }
+      const btns=numbersContainer.querySelectorAll(".num-btn");
+      btns.forEach(btn=>{
+        const value=Number(btn.dataset.value);
+        const avail=currentNumberCounts[value]||0;
+        const usedCount=used[value]||0;
+        if(usedCount>=avail){
+          btn.disabled=true;
+          btn.classList.add("opacity-50","cursor-not-allowed");
+        }else{
+          btn.disabled=false;
+          btn.classList.remove("opacity-50","cursor-not-allowed");
+        }
+      });
+    }
+
+    function findExactSolution(numbers,target){
+      const memo=new Map();
+      function search(nodes,history){
+        for(const node of nodes){
+          if(node.value===target) return {expr:node.expr,steps:history};
+        }
+        if(nodes.length===1) return null;
+        const key=nodes.map(n=>n.value).sort((a,b)=>a-b).join(",");
+        if(memo.has(key)) return null;
+        memo.set(key,true);
+        for(let i=0;i<nodes.length;i++){
+          for(let j=i+1;j<nodes.length;j++){
+            const a=nodes[i],b=nodes[j];
+            const rest=[];
+            for(let k=0;k<nodes.length;k++) if(k!==i&&k!==j) rest.push(nodes[k]);
+            const cands=[];
+            const add=a.value+b.value;
+            cands.push({value:add,expr:`(${a.expr} + ${b.expr})`,step:`${a.expr} + ${b.expr} = ${add}`});
+            if(a.value>b.value){
+              const v=a.value-b.value;
+              cands.push({value:v,expr:`(${a.expr} - ${b.expr})`,step:`${a.expr} - ${b.expr} = ${v}`});
+            }
+            if(b.value>a.value){
+              const v=b.value-a.value;
+              cands.push({value:v,expr:`(${b.expr} - ${a.expr})`,step:`${b.expr} - ${a.expr} = ${v}`});
+            }
+            const mul=a.value*b.value;
+            cands.push({value:mul,expr:`(${a.expr} * ${b.expr})`,step:`${a.expr} * ${b.expr} = ${mul}`});
+            if(b.value!==0 && a.value % b.value===0){
+              const v=a.value/b.value;
+              cands.push({value:v,expr:`(${a.expr} / ${b.expr})`,step:`${a.expr} / ${b.expr} = ${v}`});
+            }
+            if(a.value!==0 && b.value % a.value===0){
+              const v=b.value/a.value;
+              cands.push({value:v,expr:`(${b.expr} / ${a.expr})`,step:`${b.expr} / ${a.expr} = ${v}`});
+            }
+            for(const cand of cands){
+              if(!Number.isFinite(cand.value)) continue;
+              const newNodes=rest.concat({value:cand.value,expr:cand.expr});
+              const res=search(newNodes,history.concat([cand.step]));
+              if(res) return res;
+            }
+          }
+        }
+        return null;
+      }
+      const startNodes=numbers.map(n=>({value:n,expr:String(n)}));
+      return search(startNodes,[]);
+    }
+
+    function generateNumbers(){
+      const chosenLarge=shuffleArray(largeNumbersPool).slice(0,2);
+      const small=[];
+      for(let i=0;i<4;i++) small.push(1+Math.floor(Math.random()*10));
+      currentNumbers=shuffleArray(chosenLarge.concat(small));
+      currentNumberCounts={};
+      currentNumbers.forEach(n=>currentNumberCounts[n]=(currentNumberCounts[n]||0)+1);
+      numbersContainer.innerHTML="";
+      currentNumbers.forEach(num=>{
+        const btn=document.createElement("button");
+        btn.type="button";
+        btn.textContent=num;
+        btn.dataset.value=String(num);
+        btn.className="num-btn inline-flex h-10 min-w-[2.5rem] items-center justify-center rounded-xl bg-white/95 text-[#4c6fbf] text-lg font-bold shadow-sm border border-[#eef2fb] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[#d99a6c]";
+        numbersContainer.appendChild(btn);
+      });
+      currentTargetNumber=100+Math.floor(Math.random()*900);
+      targetNumberEl.textContent=currentTargetNumber;
+      updateNumbersUsageFromExpression();
+    }
+
+    function startNumbersRound(){
+      currentRoundType="numbers";
+      showPanel("numbers");
+      roundStatusEl.textContent=gameMode==="timer"
+        ?"Nueva ronda de números iniciada (modo clásico). Construye una operación y confirma antes de que acabe el tiempo."
+        :"Nueva ronda de números iniciada (modo reto). No hay límite de tiempo, pero se registrará cuánto tardas.";
+      generateNumbers();
+      numberInput.value=""; numberInput.disabled=false; btnConfirmNumber.disabled=false;
+      numbersResultEl.innerHTML='<p class="text-slate-100/90 text-sm">Aún no has confirmado ninguna operación.</p>';
+      numberInput.focus();
+      startRoundTiming(40);
+    }
+
+    function finishNumbersRoundFromUser(){
+      if(!roundActive||currentRoundType!=="numbers") return;
+      stopTimer();
+      const secondsUsed=getTimeUsedSeconds();
+      roundActive=false;
+      numberInput.disabled=true; btnConfirmNumber.disabled=true;
+      const expr=numberInput.value.trim();
+      let userResult,diff,points=0,message="",errorMessage=null;
+      if(!expr){
+        errorMessage="No se ha introducido ninguna operación. Introduce al menos una operación válida para poder ver un ejemplo de solución exacta.";
+      }else{
+        try{ userResult=evaluateExpression(expr,currentNumbers); }
+        catch(e){ errorMessage=(e && e.message)?e.message:"La operación no es válida."; }
+      }
+      if(errorMessage){
+        diff="–"; points=0;
+        message=errorMessage+" En esta ronda no se suman puntos, pero puedes revisar tu estrategia y volver a intentarlo.";
+      }else{
+        diff=Math.abs(userResult-currentTargetNumber);
+        if(diff===0){ points=10; message="¡Perfecto! Has clavado el objetivo. Cálculo de concurso profesional."; }
+        else if(diff<=5){ points=7; message="¡Muy buena aproximación! Estás a muy pocos puntos del objetivo."; }
+        else if(diff<=10){ points=5; message="Buena aproximación. Un par de ajustes y estarás muy cerca del objetivo."; }
+        else{ points=0; message="La diferencia con el objetivo es alta, pero puedes volver a intentarlo en la siguiente ronda."; }
+      }
+      if(!errorMessage && points>0) totalScore+=points;
+      numbersRoundsSession++; totalRoundsHistoric++;
+      if(totalScore>bestScore) bestScore=totalScore;
+      saveStats();
+
+      let solutionHtml="";
+      if(!errorMessage){
+        const solutionData=findExactSolution(currentNumbers,currentTargetNumber);
+        if(solutionData){
+          const exprSol=solutionData.expr.replace(/\*/g,"×").replace(/\//g,"÷");
+          const steps=solutionData.steps.map(s=>"<li>"+s.replace(/\*/g,"×").replace(/\//g,"÷")+"</li>").join("");
+          solutionHtml=
+            '<div class="mt-3 rounded-xl bg-white/5 border border-white/20 px-3 py-3">'+
+            '<p class="text-sm font-semibold text-emerald-100 mb-1">✅ Solución clara (ejemplo con estos números)</p>'+
+            '<p class="text-sm text-slate-100/95 break-all text-center mb-2"><span class="font-semibold">'+exprSol+' = '+currentTargetNumber+'</span></p>'+
+            '<p class="text-sm font-semibold text-amber-100 mt-1 mb-1">✨ Explicación</p>'+
+            (steps?'<ul class="list-disc pl-5 text-xs text-slate-100/90 space-y-0.5">'+steps+'</ul>':'')+
+            '<p class="text-[11px] mt-2 text-slate-100/70">Puede haber otras formas de llegar al mismo resultado; aquí se muestra solo un ejemplo.</p>'+
+            '</div>';
+        }else{
+          solutionHtml=
+            '<div class="mt-3 rounded-xl bg-white/5 border border-white/20 px-3 py-3">'+
+            '<p class="text-sm font-semibold text-amber-100 mb-1">✨ Búsqueda de solución</p>'+
+            '<p class="text-xs text-slate-100/85">No se ha encontrado una combinación exacta que llegue a '+currentTargetNumber+' usando operaciones básicas con estos números. Aun así, puedes intentar aproximarte lo máximo posible.</p>'+
+            '</div>';
+        }
+      }else{
+        solutionHtml=
+          '<div class="mt-3 rounded-xl bg-white/5 border border-white/20 px-3 py-3">'+
+          '<p class="text-xs text-slate-100/85">Introduce al menos una operación válida para que el juego pueda buscar y mostrarte un ejemplo de solución exacta con estos números.</p>'+
+          '</div>';
+      }
+
+      numbersResultEl.innerHTML=
+        '<p class="text-sm text-slate-100/95">Operación introducida: <span class="font-semibold break-all">'+(expr||"—")+'</span></p>'+
+        '<p class="text-sm text-slate-100/95">Objetivo: <span class="font-semibold tabular-nums">'+currentTargetNumber+'</span></p>'+
+        '<p class="text-sm text-slate-100/95">Resultado de tu operación: <span class="font-semibold">'+(userResult!==undefined?userResult:"—")+'</span></p>'+
+        '<p class="text-sm text-slate-100/95">Diferencia: <span class="font-semibold">'+diff+'</span></p>'+
+        '<p class="text-sm text-slate-100/95">Puntos obtenidos en esta ronda: <span class="font-semibold">'+points+'</span></p>'+
+        '<p class="text-sm text-slate-100/95">Tiempo empleado: <span class="font-semibold">'+secondsUsed+'</span> s</p>'+
+        '<p class="text-sm mt-1 text-amber-100/95">'+message+'</p>'+
+        solutionHtml;
+
+      roundStatusEl.textContent="Ronda de números finalizada. Consulta tu puntuación y prueba otra combinación para seguir entrenando.";
+      updateScoreboard();
+    }
+
+    function resetScore(){
+      totalScore=0; lettersRoundsSession=0; numbersRoundsSession=0;
+      updateScoreboard();
+      const confirmReset=window.confirm("La puntuación actual se ha puesto a cero.\n\n¿Quieres borrar también tu récord personal y el número total de rondas históricas?");
+      if(confirmReset){
+        bestScore=0; totalRoundsHistoric=0; saveStats(); updateScoreboard();
+        showToast("Puntuación, récord y rondas históricas reiniciadas.");
+      }else{
+        showToast("Puntuación de la sesión reiniciada. El récord histórico se mantiene.");
+      }
+    }
+
+    function openHelp(){ helpModal.classList.remove("hidden"); helpModal.classList.add("flex"); btnCloseHelp.focus(); }
+    function closeHelp(){ helpModal.classList.add("hidden"); helpModal.classList.remove("flex"); btnHelp.focus(); }
+
+    function appendToExpression(text){
+      if(numberInput.disabled) return;
+      const current=numberInput.value;
+      const needsSpace=current.length>0 && !/\s$/.test(current) && !/[()+\-*/]/.test(text) && !/[+\-*/(]$/.test(current.slice(-1));
+      numberInput.value=current+(needsSpace?" ":"")+text;
+      numberInput.focus();
+      numberInput.setSelectionRange(numberInput.value.length,numberInput.value.length);
+      updateNumbersUsageFromExpression();
+    }
+
+    vowelRange.addEventListener("input",()=>{
+      vowelCountLabel.textContent=vowelRange.value;
+      if(currentRoundType==="letters" && !roundActive) generateLetters();
+    });
+
+    btnStartLetters.addEventListener("click",()=>{
+      if(currentRoundType!=="letters"||roundActive) return;
+      roundStatusEl.textContent=gameMode==="timer"
+        ?"Ronda de letras en marcha. Escribe tu palabra antes de que se agote el tiempo."
+        :"Ronda de letras en marcha (modo reto). Cuando confirmes tu palabra se registrará el tiempo empleado.";
+      wordInput.disabled=false; btnConfirmWord.disabled=false; wordInput.focus();
+      vowelRange.disabled=true; btnStartLetters.disabled=true;
+      startRoundTiming(30);
+    });
+
+    btnNewLetters.addEventListener("click",()=>{ stopTimer(); resetTimerUI(); startLettersRound(); });
+    btnNewNumbers.addEventListener("click",()=>{ stopTimer(); resetTimerUI(); startNumbersRound(); });
+
+    btnConfirmWord.addEventListener("click",finishLettersRoundFromUser);
+    wordInput.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); finishLettersRoundFromUser(); }});
+    wordInput.addEventListener("input",updateLettersUsageFromCurrentInput);
+
+    btnShowWords.addEventListener("click",computeLettersSuggestions);
+
+    btnCheckOnline.addEventListener("click",()=>{
+      const raw=wordInput.value.trim();
+      if(!raw){
+        showToast("Escribe una palabra primero para poder verificarla.");
+        return;
+      }
+      const normalized=raw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+      const url="https://dle.rae.es/"+encodeURIComponent(normalized);
+      window.open(url,"_blank","noopener");
+      showToast("Se ha abierto la búsqueda de la palabra en el diccionario en línea (RAE).");
+    });
+
+    btnConfirmNumber.addEventListener("click",finishNumbersRoundFromUser);
+    numberInput.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); finishNumbersRoundFromUser(); }});
+    numberInput.addEventListener("input",updateNumbersUsageFromExpression);
+
+    numbersContainer.addEventListener("click",e=>{
+      const target=e.target;
+      if(!target||!target.classList.contains("num-btn")) return;
+      if(numberInput.disabled) return;
+      const val=Number(target.dataset.value);
+      const tokens=tokenizeExpression(numberInput.value||"");
+      let usedCount=0;
+      if(tokens){
+        tokens.forEach(t=>{ if(/^\d+$/.test(t)&&Number(t)===val) usedCount++; });
+      }
+      const avail=currentNumberCounts[val]||0;
+      if(usedCount>=avail){
+        showToast("Ya has usado todas las copias del número "+val+".");
+        return;
+      }
+      appendToExpression(String(val));
+    });
+
+    document.querySelectorAll(".op-btn").forEach(btn=>{
+      btn.addEventListener("click",()=>appendToExpression(btn.dataset.op));
+    });
+
+    btnBackspace.addEventListener("click",()=>{
+      if(numberInput.disabled) return;
+      numberInput.value=numberInput.value.slice(0,-1);
+      updateNumbersUsageFromExpression();
+      numberInput.focus();
+    });
+
+    btnClearExpr.addEventListener("click",()=>{
+      if(numberInput.disabled) return;
+      numberInput.value="";
+      updateNumbersUsageFromExpression();
+      numberInput.focus();
+    });
+
+    btnResetScore.addEventListener("click",resetScore);
+
+    btnHelp.addEventListener("click",openHelp);
+    btnCloseHelp.addEventListener("click",closeHelp);
+    btnHelpX.addEventListener("click",closeHelp);
+    helpModal.addEventListener("click",e=>{ if(e.target===helpModal) closeHelp(); });
+    document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !helpModal.classList.contains("hidden")) closeHelp(); });
+
+    modeTimerBtn.addEventListener("click",()=>{
+      if(roundActive){ showToast("Termina la ronda actual antes de cambiar el modo."); return; }
+      gameMode="timer"; updateModeUI(); showToast("Modo clásico con tiempo activado.");
+    });
+    modeRetoBtn.addEventListener("click",()=>{
+      if(roundActive){ showToast("Termina la ronda actual antes de cambiar el modo."); return; }
+      gameMode="reto"; updateModeUI(); showToast("Modo reto sin límite de tiempo activado.");
+    });
+
+    soundToggle.addEventListener("change",()=>{ soundEnabled=soundToggle.checked; showToast(soundEnabled?"Sonido activado.":"Sonido desactivado."); });
+
+    (function init(){
+      loadStats();
+      updateScoreboard();
+      updateModeUI();
+      resetTimerUI();
+      roundStatusEl.textContent="Pulsa “Nueva ronda de letras” o “Nueva ronda de números” para comenzar tu entrenamiento.";
+      wordInput.disabled=true;
+      btnConfirmWord.disabled=true;
+      numberInput.disabled=true;
+      btnConfirmNumber.disabled=true;
+      btnStartLetters.disabled=true;
+      vowelRange.disabled=false;
+    })();
+  </script>
+</body>
+</html>
